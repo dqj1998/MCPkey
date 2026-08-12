@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>MCPkey Architecture</title>
+<style>
+  body {
+    margin: 0;
+    padding: 30px;
+    background: #E2E8F0;
+    display: flex;
+    justify-content: center;
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+  svg {
+    filter: drop-shadow(0 6px 28px rgba(0,0,0,0.18));
+    border-radius: 14px;
+  }
+</style>
+</head>
+<body>
+<svg width="1200" height="672" viewBox="0 0 1200 672"
+     xmlns="http://www.w3.org/2000/svg"
+     font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+
+  <!-- ─── Arrowhead markers ─────────────────────────────── -->
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,1 L9,5 L0,9 Z" fill="#374151"/>
+    </marker>
+    <marker id="ah-b" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,1 L9,5 L0,9 Z" fill="#2563EB"/>
+    </marker>
+    <marker id="ah-g" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,1 L9,5 L0,9 Z" fill="#059669"/>
+    </marker>
+    <marker id="ah-p" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,1 L9,5 L0,9 Z" fill="#7C3AED"/>
+    </marker>
+    <marker id="ah-o" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,1 L9,5 L0,9 Z" fill="#D97706"/>
+    </marker>
+    <marker id="ah-c" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,1 L9,5 L0,9 Z" fill="#0891B2"/>
+    </marker>
+    <marker id="ah-s" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,1 L9,5 L0,9 Z" fill="#94A3B8"/>
+    </marker>
+  </defs>
+
+  <!-- ─── Zone backgrounds ─────────────────────────────────── -->
+
+  <!-- App zone -->
+  <rect x="0" y="0" width="1200" height="176" fill="#F8FAFC"/>
+  <rect x="0" y="0" width="4" height="176" fill="#64748B"/>
+  <text x="16" y="16" font-size="9.5" font-weight="700" fill="#94A3B8"
+        letter-spacing="2">APPLICATION LAYER</text>
+
+  <!-- MCPkey zone -->
+  <rect x="0" y="176" width="1200" height="306" fill="#EFF6FF"/>
+  <rect x="0" y="176" width="4" height="306" fill="#2563EB"/>
+  <text x="16" y="193" font-size="9.5" font-weight="700" fill="#93C5FD"
+        letter-spacing="2">MCPkey SDK LAYER</text>
+
+  <!-- WebAuthn zone -->
+  <rect x="0" y="482" width="1200" height="190" fill="#F0FDF4"/>
+  <rect x="0" y="482" width="4" height="190" fill="#16A34A"/>
+  <text x="16" y="499" font-size="9.5" font-weight="700" fill="#6EE7B7"
+        letter-spacing="2">WebAuthn INFRASTRUCTURE</text>
+
+  <!-- Zone dividers -->
+  <line x1="0" y1="176" x2="1200" y2="176" stroke="#E2E8F0" stroke-width="1.5"/>
+  <line x1="0" y1="482" x2="1200" y2="482" stroke="#E2E8F0" stroke-width="1.5"/>
+
+  <!-- ─── APPLICATION LAYER ─────────────────────────────────── -->
+
+  <!-- User -->
+  <rect x="28" y="32" width="152" height="112" rx="12"
+        fill="white" stroke="#F97316" stroke-width="2.5"/>
+  <text x="104" y="65" text-anchor="middle" font-size="24">👤</text>
+  <text x="104" y="87" text-anchor="middle" font-size="14" font-weight="700"
+        fill="#EA580C">User</text>
+  <text x="104" y="104" text-anchor="middle" font-size="10.5" fill="#9A3412">
+    CLI / Browser</text>
+  <text x="104" y="120" text-anchor="middle" font-size="9.5"
+        fill="#C2410C" font-style="italic">"Transfer $500 to Alice"</text>
+
+  <!-- Any MCP Client -->
+  <rect x="385" y="24" width="245" height="135" rx="12"
+        fill="white" stroke="#7C3AED" stroke-width="2.5"/>
+  <text x="507" y="55" text-anchor="middle" font-size="22">🤖</text>
+  <text x="507" y="77" text-anchor="middle" font-size="14" font-weight="700"
+        fill="#6D28D9">Any MCP Client</text>
+  <text x="507" y="95" text-anchor="middle" font-size="11" fill="#7C3AED">
+    ADK · Claude · LangChain · custom</text>
+  <text x="507" y="112" text-anchor="middle" font-size="10.5" fill="#8B5CF6">
+    flows through mcpkey-gateway stdio proxy</text>
+  <text x="507" y="128" text-anchor="middle" font-size="10" fill="#A78BFA">
+    ↓ McpKeyGateway.intercept()</text>
+  <text x="507" y="143" text-anchor="middle" font-size="10" fill="#A78BFA">
+    intercepts every tool call</text>
+
+  <!-- MCP Server -->
+  <rect x="1000" y="32" width="178" height="112" rx="12"
+        fill="white" stroke="#475569" stroke-width="2.5"/>
+  <text x="1089" y="60" text-anchor="middle" font-size="22">🔧</text>
+  <text x="1089" y="82" text-anchor="middle" font-size="14" font-weight="700"
+        fill="#334155">MCP Server</text>
+  <text x="1089" y="99" text-anchor="middle" font-size="11" fill="#EF4444">
+    🔴 transfer_funds</text>
+  <text x="1089" y="116" text-anchor="middle" font-size="11" fill="#64748B">
+    get_balance</text>
+
+  <!-- ─── MCPkey SDK LAYER ───────────────────────────────────── -->
+
+  <!-- Fido2Gateway (left flank) -->
+  <rect x="20" y="208" width="160" height="128" rx="10"
+        fill="white" stroke="#3B82F6" stroke-width="2"/>
+  <text x="100" y="232" text-anchor="middle" font-size="12.5" font-weight="700"
+        fill="#1D4ED8">Fido2Gateway</text>
+  <text x="100" y="248" text-anchor="middle" font-size="9.5" fill="#6B7280">
+    mcpkey_core/gateway.py</text>
+  <line x1="28" y1="254" x2="172" y2="254" stroke="#DBEAFE" stroke-width="1"/>
+  <text x="28" y="271" font-size="10" fill="#2563EB"> /assertion/options</text>
+  <text x="28" y="287" font-size="10" fill="#2563EB"> /assertion/result</text>
+  <text x="28" y="304" font-size="10" fill="#2563EB"> verify_proof_session()</text>
+  <text x="28" y="320" font-size="10" fill="#2563EB"> bind_proof_session()</text>
+
+  <!-- ReconcileStore (right flank) -->
+  <rect x="1020" y="208" width="162" height="128" rx="10"
+        fill="white" stroke="#3B82F6" stroke-width="2"/>
+  <text x="1101" y="232" text-anchor="middle" font-size="12.5" font-weight="700"
+        fill="#1D4ED8">ReconcileStore</text>
+  <text x="1101" y="248" text-anchor="middle" font-size="9.5" fill="#6B7280">
+    reconcile_store*.py</text>
+  <line x1="1028" y1="254" x2="1174" y2="254" stroke="#DBEAFE" stroke-width="1"/>
+  <text x="1028" y="271" font-size="10" fill="#2563EB"> put(record, ttl_s=60)</text>
+  <text x="1028" y="287" font-size="10" fill="#2563EB"> pop(request_key)</text>
+  <text x="1028" y="304" font-size="10" fill="#2563EB"> one-time consume</text>
+  <text x="1028" y="320" font-size="10" fill="#94A3B8" font-style="italic"> InMemory · Redis</text>
+
+  <!-- Main MCPkey Callback box -->
+  <rect x="196" y="198" width="808" height="274" rx="14"
+        fill="white" stroke="#2563EB" stroke-width="2.5"/>
+  <!-- Header -->
+  <rect x="196" y="198" width="808" height="42" rx="14" fill="#1D4ED8"/>
+  <rect x="196" y="224" width="808" height="16" fill="#1D4ED8"/>
+  <text x="600" y="224" text-anchor="middle" font-size="13" font-weight="700"
+        fill="white" letter-spacing="0.3">
+    McpKeyGateway.intercept()   ·   mcpkey_gateway/gateway.py
+  </text>
+
+  <!-- Round 1 sub-box -->
+  <rect x="210" y="252" width="380" height="202" rx="10"
+        fill="#EFF6FF" stroke="#60A5FA" stroke-width="1.5" stroke-dasharray="6,3"/>
+  <text x="400" y="274" text-anchor="middle" font-size="12.5" font-weight="700"
+        fill="#1D4ED8">⚡  Round 1 — Issue Challenge</text>
+  <line x1="220" y1="282" x2="580" y2="282" stroke="#BFDBFE" stroke-width="1"/>
+  <text x="222" y="301" font-size="11" fill="#1E40AF"> Detect high-risk tool (destructiveHint / name whitelist)</text>
+  <text x="222" y="319" font-size="11" fill="#1E40AF"> Compute SHA-256(tool_name + args) → argsHash</text>
+  <text x="222" y="337" font-size="11" fill="#1E40AF"> Fido2Gateway → POST /assertion/options</text>
+  <text x="222" y="355" font-size="11" fill="#1E40AF"> Store ChallengeTicket { requestKey, argsHash, TTL 120s }</text>
+  <text x="222" y="373" font-size="11" fill="#1E40AF"> RETURN mcpkey_status: challenge_required</text>
+  <text x="222" y="397" font-size="10" fill="#6B7280" font-style="italic">
+    Payload { requestKey, challenge, argsHash, hint }</text>
+  <text x="222" y="413" font-size="10" fill="#6B7280" font-style="italic">
+    returned to client. Tool call NOT forwarded upstream.</text>
+  <text x="222" y="432" font-size="10" fill="#64748B">
+    (Client must prompt user for biometric auth)</text>
+
+  <!-- Round 2 sub-box -->
+  <rect x="611" y="252" width="380" height="202" rx="10"
+        fill="#F0FDF4" stroke="#34D399" stroke-width="1.5" stroke-dasharray="6,3"/>
+  <text x="801" y="274" text-anchor="middle" font-size="12.5" font-weight="700"
+        fill="#15803D">🔐  Round 2 — Verify Proof</text>
+  <line x1="621" y1="282" x2="981" y2="282" stroke="#BBF7D0" stroke-width="1"/>
+  <text x="623" y="301" font-size="11" fill="#15803D"> Client retries with _mcpkey_proof { proof_session, ... }</text>
+  <text x="623" y="319" font-size="11" fill="#15803D"> Pop ChallengeTicket → not found ⇒ ❌ blocked</text>
+  <text x="623" y="337" font-size="11" fill="#DC2626"> ⚠  argsHash mismatch ⇒ ❌ tamper blocked</text>
+  <text x="623" y="355" font-size="11" fill="#15803D"> ReconcileStore.pop() — one-time consume</text>
+  <text x="623" y="373" font-size="11" fill="#15803D"> TTL freshness check (max_age 60s)</text>
+  <text x="623" y="397" font-size="11" fill="#15803D">
+    ✅  return None → forward tool call to upstream</text>
+  <text x="623" y="415" font-size="11" fill="#DC2626">
+    ❌  return { error } → blocked, logged</text>
+
+  <!-- Round 1 → Round 2 connector -->
+  <path d="M590,353 L609,353" stroke="#94A3B8" stroke-width="1.5"
+        marker-end="url(#ah)"/>
+
+  <!-- ─── WebAuthn INFRASTRUCTURE ──────────────────────────── -->
+
+  <!-- fido2-node -->
+  <rect x="312" y="510" width="268" height="150" rx="12"
+        fill="white" stroke="#16A34A" stroke-width="2.5"/>
+  <text x="446" y="540" text-anchor="middle" font-size="22">⚙️</text>
+  <text x="446" y="562" text-anchor="middle" font-size="14" font-weight="700"
+        fill="#15803D">fido2-node</text>
+  <text x="446" y="579" text-anchor="middle" font-size="11" fill="#16A34A">
+    Node.js  ·  :3001</text>
+  <line x1="322" y1="586" x2="572" y2="586" stroke="#BBF7D0" stroke-width="1"/>
+  <text x="324" y="603" font-size="10" fill="#15803D">
+    POST /assertion/options → challenge</text>
+  <text x="324" y="619" font-size="10" fill="#15803D">
+    POST /assertion/result  → proof_session</text>
+  <text x="324" y="635" font-size="10" fill="#15803D">
+    Validates WebAuthn assertion</text>
+  <text x="324" y="651" font-size="10" fill="#94A3B8" font-style="italic">
+    MySQL / in-memory DB</text>
+
+  <!-- Browser -->
+  <rect x="728" y="510" width="255" height="150" rx="12"
+        fill="white" stroke="#0891B2" stroke-width="2.5"/>
+  <text x="855" y="540" text-anchor="middle" font-size="22">🌐</text>
+  <text x="855" y="562" text-anchor="middle" font-size="14" font-weight="700"
+        fill="#0E7490">Browser</text>
+  <text x="855" y="579" text-anchor="middle" font-size="11" fill="#0891B2">
+    fido2.html  ·  WebAuthn API</text>
+  <line x1="738" y1="586" x2="975" y2="586" stroke="#A5F3FC" stroke-width="1"/>
+  <text x="740" y="603" font-size="10" fill="#0E7490">
+    navigator.credentials.get(challenge)</text>
+  <text x="740" y="619" font-size="10" fill="#0E7490">
+    Fingerprint / Face ID / Security Key</text>
+  <text x="740" y="635" font-size="10" fill="#0E7490">
+    Signs assertion → /assertion/result</text>
+  <text x="740" y="651" font-size="10" fill="#0E7490">
+    Returns proof_session UUID</text>
+
+  <!-- ─── FLOW ARROWS ───────────────────────────────────────── -->
+
+  <!-- Helper: circle badge -->
+  <!-- ① User → Agent  (message) -->
+  <path d="M180,88 L383,88" stroke="#7C3AED" stroke-width="2"
+        marker-end="url(#ah-p)"/>
+  <circle cx="282" cy="88" r="10" fill="#7C3AED"/>
+  <text x="282" y="92.5" text-anchor="middle" font-size="11" font-weight="700"
+        fill="white">①</text>
+  <text x="282" y="79" text-anchor="middle" font-size="9.5" fill="#7C3AED">
+    user message</text>
+
+  <!-- ② Agent → MCPkey  (tool call, vertical down) -->
+  <path d="M507,159 L507,196" stroke="#2563EB" stroke-width="2.5"
+        marker-end="url(#ah-b)"/>
+  <circle cx="521" cy="178" r="10" fill="#2563EB"/>
+  <text x="521" y="182.5" text-anchor="middle" font-size="11" font-weight="700"
+        fill="white">②</text>
+  <text x="534" y="179" text-anchor="start" font-size="9.5" fill="#2563EB">
+    tool call intercepted (client → gateway)</text>
+
+  <!-- ③ MCPkey → Fido2Gateway internal connector -->
+  <path d="M210,320 L182,310" stroke="#3B82F6" stroke-width="1.5"
+        marker-end="url(#ah-b)"/>
+
+  <!-- Fido2Gateway → fido2-node  (down) -->
+  <path d="M100,336 L100,463 Q100,482 120,482 L310,482 L310,510"
+        stroke="#16A34A" stroke-width="2" fill="none"
+        stroke-dasharray="7,3" marker-end="url(#ah-g)"/>
+  <circle cx="85" cy="407" r="10" fill="#16A34A"/>
+  <text x="85" y="411.5" text-anchor="middle" font-size="11" font-weight="700"
+        fill="white">③</text>
+  <text x="99" y="402" text-anchor="start" font-size="9.5" fill="#15803D">
+    /assertion</text>
+  <text x="99" y="416" text-anchor="start" font-size="9.5" fill="#15803D">
+    /options</text>
+
+  <!-- fido2-node → Gateway  (challenge back, up) -->
+  <path d="M312,540 L62,540 Q20,540 20,500 L20,336"
+        stroke="#16A34A" stroke-width="1.5" fill="none"
+        stroke-dasharray="4,3" marker-end="url(#ah-g)"/>
+  <circle cx="168" cy="527" r="10" fill="#16A34A"/>
+  <text x="168" y="531.5" text-anchor="middle" font-size="11" font-weight="700"
+        fill="white">④</text>
+  <text x="182" y="525" text-anchor="start" font-size="9.5" fill="#15803D">
+    challenge</text>
+
+  <!-- ⑤ Gateway → User  (hint in challenge_required payload prompts user, left + up) -->
+  <path d="M210,390 L152,390 L152,158 L182,142"
+        stroke="#D97706" stroke-width="1.5" fill="none"
+        stroke-dasharray="5,3" marker-end="url(#ah-o)"/>
+  <circle cx="158" cy="276" r="10" fill="#D97706"/>
+  <text x="158" y="280.5" text-anchor="middle" font-size="11" font-weight="700"
+        fill="white">⑤</text>
+  <text x="172" y="276" text-anchor="start" font-size="9.5" fill="#D97706">
+    prompt user (hint in payload)</text>
+
+  <!-- ⑥ User → Browser  (biometric auth) -->
+  <path d="M104,144 L104,468 Q104,482 124,482 L726,482 L726,510"
+        stroke="#0891B2" stroke-width="1.5" fill="none"
+        stroke-dasharray="5,3" marker-end="url(#ah-c)"/>
+  <circle cx="420" cy="472" r="10" fill="#0891B2"/>
+  <text x="420" y="476.5" text-anchor="middle" font-size="11" font-weight="700"
+        fill="white">⑥</text>
+  <text x="434" y="470" text-anchor="start" font-size="9.5" fill="#0891B2">
+    biometric auth</text>
+
+  <!-- Browser ↔ fido2-node  (WebAuthn ceremony, two small arrows) -->
+  <path d="M728,572 L582,572" stroke="#0891B2" stroke-width="1.5"
+        fill="none" marker-end="url(#ah-c)"/>
+  <path d="M580,556 L726,556" stroke="#0891B2" stroke-width="1.5"
+        fill="none" marker-end="url(#ah-c)"/>
+  <text x="655" y="567" text-anchor="middle" font-size="9" fill="#0891B2">
+    assertion</text>
+  <text x="655" y="549" text-anchor="middle" font-size="9" fill="#0891B2">
+    proof_session</text>
+
+  <!-- ⑦ proof_session → User → Agent  (Round 2) -->
+  <path d="M855,510 L855,464 Q855,450 835,450 L126,450 L104,450 L104,144"
+        stroke="#374151" stroke-width="1.5" fill="none"
+        stroke-dasharray="4,3"/>
+  <path d="M104,144 L183,100" stroke="#374151" stroke-width="1.5" fill="none"/>
+  <!-- User → Agent for Round 2 (slightly offset from ①) -->
+  <path d="M183,103 L383,103" stroke="#374151" stroke-width="1.5" fill="none"
+        stroke-dasharray="4,3" marker-end="url(#ah)"/>
+  <circle cx="489" cy="450" r="10" fill="#374151"/>
+  <text x="489" y="454.5" text-anchor="middle" font-size="11" font-weight="700"
+        fill="white">⑦</text>
+  <text x="503" y="448" text-anchor="start" font-size="9.5" fill="#374151">
+    proof_session (Round 2 retry with _mcpkey_proof)</text>
+
+  <!-- ⑧ MCPkey → MCP Server  (verified, execute) -->
+  <!-- MCPkey right edge → ReconcileStore connector -->
+  <path d="M1004,330 L1018,310" stroke="#3B82F6" stroke-width="1.5"
+        marker-end="url(#ah-b)"/>
+  <!-- ReconcileStore → MCP Server (verified path up) -->
+  <path d="M1089,208 L1089,165 Q1089,148 1070,148 L1000,148 L1000,86"
+        stroke="#059669" stroke-width="2.5" fill="none"
+        marker-end="url(#ah-g)"/>
+  <circle cx="1074" cy="180" r="10" fill="#059669"/>
+  <text x="1074" y="184.5" text-anchor="middle" font-size="11" font-weight="700"
+        fill="white">⑧</text>
+  <text x="1088" y="180" text-anchor="start" font-size="9.5" fill="#059669">
+    ✅ execute (forwarded to upstream MCP server)</text>
+
+  <!-- Result path: MCP Server → Agent → User  (dashed, light) -->
+  <path d="M998,72 L632,72" stroke="#94A3B8" stroke-width="1.5" fill="none"
+        stroke-dasharray="4,3" marker-end="url(#ah-s)"/>
+  <path d="M383,72 L182,72" stroke="#94A3B8" stroke-width="1.5" fill="none"
+        stroke-dasharray="4,3" marker-end="url(#ah-s)"/>
+  <text x="810" y="65" text-anchor="middle" font-size="9" fill="#94A3B8">
+    result</text>
+  <text x="283" y="65" text-anchor="middle" font-size="9" fill="#94A3B8">
+    result</text>
+
+  <!-- ─── Footer ────────────────────────────────────────────── -->
+  <rect x="0" y="658" width="1200" height="14" fill="#1E293B"/>
+  <text x="600" y="669" text-anchor="middle" font-size="9.5" font-weight="700"
+        fill="#94A3B8" letter-spacing="0.8">
+    MCPkey — Hardware-Bound Authorization for LLM Tool Calls
+    ·  Two-Round WebAuthn Protocol  ·  argsHash Tamper Guard  ·  Replay Prevention  ·  Gateway (stdio proxy) for any MCP client
+  </text>
+</svg>
+</body>
+</html>
