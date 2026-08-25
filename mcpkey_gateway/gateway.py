@@ -38,6 +38,7 @@ class McpKeyGateway:
         self._fido2 = Fido2Gateway(
             base_url=config.fido2_url,
             rp_id=config.rp_id,
+            service_id=config.service_id,
             username=config.username,
             store=store or InMemoryReconcileStore(),
         )

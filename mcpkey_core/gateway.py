@@ -1,5 +1,3 @@
-import hashlib
-import json
 import time
 from dataclasses import dataclass
 
@@ -26,33 +24,37 @@ class Fido2Gateway:
         base_url: str,
         rp_id: str,
         username: str,
+        service_id: str = "default",
         store: ReconcileStore | None = None,
     ):
         self._base = base_url.rstrip("/")
         self._rp_id = rp_id
         self._username = username
+        self._service_id = service_id
         self._store = store or InMemoryReconcileStore()
 
     async def get_challenge(
         self, tool_name: str, args: dict, request_key: str
     ) -> ChallengeTicket:
-        args_hash = hashlib.sha256(
-            (tool_name + json.dumps(args, sort_keys=True)).encode()
-        ).hexdigest()
+        """Issue an intent-bound FIDO2 challenge via /auth/challenge.
 
+        The server computes argsHash = SHA256(serviceId|toolName|canonicalArgs|timestamp|nonce),
+        binding the challenge to this exact tool call.  The gateway stores the server-computed
+        argsHash in the ticket so Round 2 can verify the client echoed it back unchanged.
+        """
         async with httpx.AsyncClient() as client:
             resp = await client.post(
-                f"{self._base}/assertion/options",
+                f"{self._base}/auth/challenge",
                 json={
-                    "username": self._username,
-                    "rpId": self._rp_id,
-                    "userVerification": "required",
+                    "serviceId": self._service_id,
+                    "toolName": tool_name,
+                    "arguments": args,
                 },
                 timeout=10,
             )
         data = resp.json()
         if data.get("status") != "ok":
-            raise RuntimeError(f"fido2-node assertion/options failed: {data}")
+            raise RuntimeError(f"fido2-node /auth/challenge failed: {data}")
 
         return ChallengeTicket(
             request_key=request_key,
@@ -60,7 +62,7 @@ class Fido2Gateway:
             challenge=data["challenge"],
             rp_id=data.get("rpId", self._rp_id),
             allow_credentials=data.get("allowCredentials", []),
-            args_hash=args_hash,
+            args_hash=data["argsHash"],   # server-computed intent binding hash
             issued_at=time.time(),
         )
 
@@ -82,14 +84,27 @@ class Fido2Gateway:
     ) -> bool:
         """Verify that a proof_session is legitimate and fresh.
 
-        Security rationale:
-        - proof_session is issued by fido2-node /assertion/result after successful WebAuthn verification.
-        - ReconcileStore.pop consumes it exactly once, providing natural replay protection.
-        - TTL guard prevents delayed use of stale sessions.
+        Security properties:
+        - ReconcileStore.pop consumes the record exactly once (replay protection).
+        - TTL guard prevents delayed reuse of stale sessions.
+        - Online check via /usr/validsession ensures proof_session was actually issued
+          by fido2-node after a real WebAuthn ceremony — a random UUID will fail here
+          because it was never inserted into fido2-node's user_sessions table.
         """
         record = await self._store.pop_by_request_key(request_key)
         if not record:
             return False
         if (time.time() - record.issued_at) > max_age_s:
             return False
-        return True
+        # Online check: confirm proof_session exists in fido2-node's live session store.
+        # A forged/random UUID will not be present and returns status != "ok".
+        try:
+            async with httpx.AsyncClient() as client:
+                resp = await client.post(
+                    f"{self._base}/usr/validsession",
+                    json={"session": record.proof_session, "rpId": self._rp_id},
+                    timeout=5,
+                )
+            return resp.json().get("status") == "ok"
+        except Exception:
+            return False
