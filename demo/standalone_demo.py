@@ -119,8 +119,9 @@ async def demo_tamper_args(gateway: McpKeyGateway):
 
 
 async def demo_replay(gateway: Fido2Gateway):
-    _banner("Attack demo: session replay defense (TC-05)")
+    _banner("Attack demo: session replay defense (TC-05)  [fully offline]")
     print("\nScenario: attacker reuses a legitimate but already-consumed proof_session")
+    print("Defense layer: InMemoryReconcileStore.pop_by_request_key() — single-use POP semantics\n")
 
     import time
 
@@ -131,11 +132,12 @@ async def demo_replay(gateway: Fido2Gateway):
         issued_at=time.time(),
     )
 
-    first = await gateway.verify_proof_session("replay-rk", max_age_s=60)
-    second = await gateway.verify_proof_session("replay-rk", max_age_s=60)
+    # Direct store pop — tests the offline replay-prevention layer without an online call
+    rec1 = await gateway._store.pop_by_request_key("replay-rk")
+    rec2 = await gateway._store.pop_by_request_key("replay-rk")
 
-    print(f"\n  1st consumption: {'✅ passed' if first else '❌ failed'}")
-    print(f"  2nd consumption: {'❌ not blocked!' if second else '✅ PASS — replay blocked'}")
+    print(f"  Legitimate call (1st pop): {'✅ proof_session found & consumed' if rec1 else '❌ not found'}")
+    print(f"  Replay attempt  (2nd pop): {'❌ not blocked!' if rec2 else '✅ PASS — record already consumed, replay blocked'}")
 
 
 async def demo_reject(gateway: McpKeyGateway):
