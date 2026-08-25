@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCPkey Web Demo</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Top LOGIN BANNER (in-band channel) -->
+    <div class="in-band-banner">
+        <div class="container banner-container">
+            <div class="banner-text" data-i18n="banner">● 已登录：Alice ｜ Session 有效期 7 天 ｜（普通应用会话，与下方硬件验证无关）</div>
+            <div class="lang-toggle">
+                <button class="lang-btn" data-lang="zh">中</button>
+                <button class="lang-btn" data-lang="en">EN</button>
+                <button class="lang-btn" data-lang="ja">日本語</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container main-content">
+        <!-- MOCK BANK HOME -->
+        <div class="bank-home">
+            <h2 data-i18n="bank">Mock Bank</h2>
+            <div class="account-card">
+                <div class="account-info"><span data-i18n="accountHolder">账户持有人</span> <strong>Alice</strong></div>
+                <div class="account-balance"><span data-i18n="balance">余额</span> <strong>$10,000</strong></div>
+                <div class="account-number"><span data-i18n="account">账号</span> •••• 4821</div>
+            </div>
+            
+            <div class="transactions">
+                <h3 data-i18n="recentTx">近期交易</h3>
+                <ul>
+                    <li><span class="date">08-20</span> <span class="desc" data-i18n="salary">工资</span> <span class="amount positive">+$5,000</span></li>
+                    <li><span class="date">08-18</span> <span class="desc" data-i18n="takeout">外卖</span> <span class="amount negative">-$32</span></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- SCENARIO SELECTOR -->
+        <div class="scenario-selector">
+            <h3 data-i18n="scenarioTitle">选择演示场景</h3>
+            <div class="button-group">
+                <button id="btn-normal" class="scenario-btn active" data-i18n="normal">正常流</button>
+                <button id="btn-tamper" class="scenario-btn" data-i18n="tamper">参数篡改</button>
+                <button id="btn-reject" class="scenario-btn" data-i18n="reject">用户拒绝</button>
+                <button id="btn-replay" class="scenario-btn" data-i18n="replay">会话重放</button>
+            </div>
+            <p class="scenario-desc" id="scenario-desc">正常执行转账操作，通过硬件密钥进行带外验证。</p>
+        </div>
+
+        <!-- OPERATION AREA -->
+        <div class="operation-area">
+            <button id="btn-transfer" class="action-btn">Transfer Funds $500 → Alice</button>
+            <p class="note" data-i18n="noteSession">上方登录态是 App 已有会话；MCPkey 是叠加其外的硬件否决闸，两者互不相干。</p>
+            <button id="btn-register" class="register-btn" data-i18n="registerBtn">首次使用：注册 Passkey</button>
+            <span id="register-status" class="register-status"></span>
+            <p class="note" data-i18n="regClearHint"></p>
+            <p class="note" data-i18n="noteFido2">如需在 fido2 服务器手动注册，也可打开 <a href="http://localhost:3001/fido2.html" target="_blank" rel="noopener">fido2.html</a>。</p>
+        </div>
+
+        <!-- OUT-OF-BAND PANEL -->
+        <div id="oob-panel" class="oob-panel hidden">
+            <div class="oob-header" data-i18n="oobHeader">
+                ⚠ 高风险操作 ｜ 需硬件密钥确认（out-of-band，独立于上方登录态与银行首页）
+            </div>
+            
+            <!-- STEP TIMELINE -->
+            <div class="timeline">
+                <div class="step" id="step-1">
+                    <div class="step-icon">1</div>
+                    <div class="step-text">Round 1</div>
+                </div>
+                <div class="step-line"></div>
+                <div class="step" id="step-2">
+                    <div class="step-icon">2</div>
+                    <div class="step-text" data-i18n="stepVerify">设备验证</div>
+                </div>
+                <div class="step-line"></div>
+                <div class="step" id="step-3">
+                    <div class="step-icon">3</div>
+                    <div class="step-text">Round 2</div>
+                </div>
+                <div class="step-line"></div>
+                <div class="step" id="step-4">
+                    <div class="step-icon">4</div>
+                    <div class="step-text" data-i18n="stepResult">结果</div>
+                </div>
+            </div>
+
+            <!-- RESULT AREA -->
+            <div id="result-area" class="result-area hidden">
+                <div id="result-icon" class="result-icon"></div>
+                <div id="result-text" class="result-text"></div>
+            </div>
+            
+            <div id="replay-result-area" class="result-area hidden">
+                <div class="replay-item" id="replay-legitimate">
+                    <span class="replay-icon">✅</span>
+                    <span class="replay-text">Legitimate call found & consumed</span>
+                </div>
+                <div class="replay-item" id="replay-blocked">
+                    <span class="replay-icon">✅</span>
+                    <span class="replay-text">Replay attempt blocked</span>
+                </div>
+            </div>
+            
+            <div id="call-input-area" class="call-input-area hidden">
+                <div class="call-input-title" id="call-input-title"></div>
+                <div class="call-input-body" id="call-input-body"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
